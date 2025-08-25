@@ -7,22 +7,35 @@ const diceGame = (() => {
 
   // Rola um dado (1 a 6)
   function rollDice() {
-    // TODO: implementar função que retorna um número aleatório de 1 a 6
-    // Dica: use Math.random()
+    return Math.floor(Math.random() * (6)) + 1;
   }
 
   // Decide o vencedor da rodada: "player1", "player2" ou "tie"
   function decideWinner(p1Roll, p2Roll) {
-    // TODO: comparar os valores p1Roll e p2Roll e retornar:
-    // "player1" se p1Roll > p2Roll
-    // "player2" se p2Roll > p1Roll
-    // "tie" se forem iguais
+    if (p1Roll > p2Roll) {
+      return "player1"
+    } else if (p1Roll < p2Roll) {
+      return "player2"
+    } else {
+      return "tie"
+    }
   }
 
   // Atualiza o placar
   function updateScoreboard(winner) {
-    // TODO: incrementar o placar correto baseado no vencedor
-    // lembre-se que winner pode ser "player1", "player2" ou "tie"
+    switch (winner) {
+      case "player1":
+        player1Wins++
+        break
+      case "player2":
+        player2Wins++
+        break
+      case "tie":
+        ties++
+        break
+      default:
+        break
+    }
   }
 
   // Reinicia o placar
@@ -106,36 +119,50 @@ resetGameUI();
 
 
 // --- Testes no console usando console.assert() ---
-// COMPLETE os testes abaixo, escrevendo asserções que verifiquem as funções do jogo:
 
 console.log("Iniciando testes do jogo de dados...");
 
 // Testa rollDice() - valores válidos
-for(let i = 0; i < 1000; i++) {
+for (let i = 0; i < 1000; i++) {
   const roll = diceGame.rollDice();
-  // TODO: use console.assert para verificar se roll está entre 1 e 6
-  // Exemplo: console.assert(roll >= 1 && roll <= 6, "Mensagem de erro");
+  console.assert(roll <= 6, "Os valores dos dados sao superiores ao maximo de 6");
+  console.assert(roll >= 1, "Os valores dos dados sao inferiores ao minimo de 1");
 }
 
 // Testa decideWinner()
-// TODO: teste pelo menos 3 casos, um para vitória do player1, um para vitória do player2, e um empate
-// Exemplo:
-// console.assert(diceGame.decideWinner(6, 3) === "player1", "Mensagem");
+
+// player1 > player2
+console.assert(diceGame.decideWinner(6,1) === "player1", "Resultado esperado (vitoria jog1) nao obtido");
+
+// player2 > player1
+console.assert(diceGame.decideWinner(1,6) === "player2", "Resultado esperado (vitoria jog2) nao obtido");
+
+// player2 = player1
+console.assert(diceGame.decideWinner(1,1) === "tie", "Resultado esperado (empate) nao obtido");
+
 
 // Testa updateScoreboard()
 diceGame.resetGame();
 
-// TODO: chame updateScoreboard("player1") e verifique se player1Wins incrementou
-// TODO: chame updateScoreboard("player2") e verifique se player2Wins incrementou
-// TODO: chame updateScoreboard("tie") e verifique se ties incrementou
+let oldScore = diceGame.getScore();
+
+diceGame.updateScoreboard("player1");
+diceGame.updateScoreboard("player2");
+diceGame.updateScoreboard("tie");
+
+let score = diceGame.getScore();
+
+console.assert(score.player1Wins > oldScore.player1Wins, "Numero de vitorias jog1 nao foi incrementado corretamente");
+console.assert(score.player2Wins > oldScore.player2Wins, "Numero de vitorias jog2 nao foi incrementado corretamente");
+console.assert(score.ties > oldScore.ties, "Numero de empates nao foi incrementado corretamente");
 
 // Testa resetGame()
 diceGame.resetGame();
-let score = diceGame.getScore();
+score = diceGame.getScore();
 
-// TODO: verifique se todos os valores do placar estão zerados após resetGame()
-// Exemplo:
-// console.assert(score.player1Wins === 0, "Mensagem");
+console.assert(score.player1Wins === 0, "Numero de vitorias jog1 nao foi resetado corretamente");
+console.assert(score.player2Wins === 0, "Numero de vitorias jog2 nao foi resetado corretamente");
+console.assert(score.ties === 0, "Numero de empates nao foi resetado corretamente");
 
 // Finalize com mensagem de sucesso (após completar os testes)
-console.log("Complete os testes para verificar a lógica do jogo.");
+console.log("Testes finalizados com sucesso");
